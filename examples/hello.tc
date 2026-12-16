@@ -1,0 +1,15 @@
+; Print "Hello!" from data memory.
+LOAD B, message
+
+print_loop:
+    LOAD A, [B]
+    CMP A, 0
+    JZ done
+    OUT A
+    INC B
+    JMP print_loop
+
+done:
+    HLT
+
+message: DB 72, 101, 108, 108, 111, 33, 10, 0

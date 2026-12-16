@@ -1,0 +1,14 @@
+; Add integer tokens from standard input until 0 is entered.
+; Example:  echo "4 8 15 0" | java ...
+LOAD B, 0
+
+loop:
+    IN A
+    CMP A, 0
+    JZ done
+    ADD B, A
+    JMP loop
+
+done:
+    PRINT B
+    HLT

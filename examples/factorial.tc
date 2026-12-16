@@ -1,0 +1,19 @@
+; Recursive factorial. Input is in A; the result is returned in A.
+LOAD A, 8
+CALL factorial
+PRINT A
+HLT
+
+factorial:
+    CMP A, 1
+    JLE base
+    PUSH A
+    DEC A
+    CALL factorial
+    POP B
+    MUL A, B
+    RET
+
+base:
+    LOAD A, 1
+    RET

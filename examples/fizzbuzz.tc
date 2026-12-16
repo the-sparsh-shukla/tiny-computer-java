@@ -1,0 +1,58 @@
+; FizzBuzz from 1 to 15. C is the counter; A and B are scratch registers.
+LOAD C, 1
+
+loop:
+    LOAD A, C
+    CMP A, 15
+    JGT done
+    LOAD A, C
+    MOD A, 15
+    CMP A, 0
+    JZ fizzbuzz
+    LOAD A, C
+    MOD A, 3
+    CMP A, 0
+    JZ fizz
+    LOAD A, C
+    MOD A, 5
+    CMP A, 0
+    JZ buzz
+    PRINT C
+    INC C
+    JMP loop
+
+fizzbuzz:
+    LOAD B, fizzbuzz_text
+    CALL print_text
+    PRINT C
+    INC C
+    JMP loop
+
+fizz:
+    LOAD B, fizz_text
+    CALL print_text
+    INC C
+    JMP loop
+
+buzz:
+    LOAD B, buzz_text
+    CALL print_text
+    INC C
+    JMP loop
+
+print_text:
+    LOAD A, [B]
+    CMP A, 0
+    JZ print_done
+    OUT A
+    INC B
+    JMP print_text
+print_done:
+    RET
+
+done:
+    HLT
+
+fizz_text: DB 70, 105, 122, 122, 10, 0
+buzz_text: DB 66, 117, 122, 122, 10, 0
+fizzbuzz_text: DB 70, 105, 122, 122, 66, 117, 122, 122, 32, 0
