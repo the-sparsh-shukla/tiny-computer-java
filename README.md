@@ -1,48 +1,81 @@
+![Tiny Computer in Java — a complete miniature computer in pure Java](docs/assets/banner.png)
+
 # Tiny Computer in Java
 
-[![CI](https://github.com/the-sparsh-shukla/tiny-computer-java/actions/workflows/ci.yml/badge.svg)](https://github.com/the-sparsh-shukla/tiny-computer-java/actions/workflows/ci.yml)
+[![CI](https://github.com/the-sparsh-shukla/tiny-computer-java/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/the-sparsh-shukla/tiny-computer-java/actions/workflows/ci.yml?query=branch%3Amain)
+[![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge&logo=openjdk&logoColor=white)](https://adoptium.net/)
+[![Tests](https://img.shields.io/badge/tests-17%20passing-brightgreen?style=for-the-badge)](src/test/java/computer/TinyComputerTests.java)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![Dependencies](https://img.shields.io/badge/dependencies-none-blue?style=for-the-badge)](#)
 
-A complete miniature computer written in Java: a two-pass assembler, a CPU with registers, flags, memory and a hardware stack, character/number output, input, tracing, and runnable programs — with no external dependencies.
+**A complete miniature computer in a single dependency-free Java project — write assembly, assemble it, and watch the CPU run it instruction by instruction.**
 
-It is small enough to read in one sitting, but it is a real machine: write assembly, assemble it, and watch the registers change instruction by instruction.
+[Quick start](#quick-start) · [Examples](#examples) · [How it works](#how-it-works) · [Instruction set](#instruction-set) · [Project structure](#project-structure)
+
+![Terminal demo showing the built-in demo, factorial, FizzBuzz, input summing, and the test suite](docs/assets/terminal.png)
+
+*Real output: `make demo`, the bundled examples, and `make test`.*
 
 ## Quick start
 
-Requires Java 17 or newer.
+Requires **Java 17 or newer**. Nothing else to install, download, or configure.
 
 ```bash
-make test
+git clone https://github.com/the-sparsh-shukla/tiny-computer-java.git
+cd tiny-computer-java
+
 make demo
 ```
 
-Run a program:
+That prints a message stored in the tiny computer's own memory:
+
+```text
+Hello from Tiny Computer!
+55
+```
+
+Now run the examples yourself:
 
 ```bash
 make compile
+
+java -cp out computer.Main examples/hello.tc
 java -cp out computer.Main examples/factorial.tc
 java -cp out computer.Main examples/fizzbuzz.tc
 echo "4 8 15 0" | java -cp out computer.Main examples/sum-input.tc
 ```
 
-Useful flags:
+And verify everything still works in one command:
 
 ```bash
-java -cp out computer.Main --trace examples/fizzbuzz.tc
-java -cp out computer.Main --dump examples/factorial.tc
-java -cp out computer.Main --steps 500 examples/factorial.tc
+make test
+# All 17 checks passed.
 ```
 
-## What's inside
+## What you get
 
-- **Assembler** — labels, comments, decimal/hex/character literals, data directives, and two-pass label resolution.
-- **CPU** — registers `A`, `B`, `C`, `D`, program counter, stack pointer, and zero/negative/carry flags.
-- **Memory** — 4096 cells by default, direct and register-indirect addressing, and byte-string data with `DB`.
-- **Control flow** — jumps, conditional branches, `CALL`/`RET`, and a 256-word hardware stack.
-- **I/O** — `OUT` prints a character, `PRINT` prints an integer, and `IN` reads integer tokens.
-- **Debugging** — `--trace` shows every executed instruction with register and flag state; `--dump` shows non-zero memory afterwards.
-- **Safety** — division by zero, stack overflow/underflow, invalid addresses, unknown labels, and runaway programs all fail with a line-numbered error.
+| Area | What is inside |
+| --- | --- |
+| **Assembler** | Two-pass assembly with labels, comments, decimal / hex / character literals, and `DB` data bytes |
+| **CPU** | Registers `A` `B` `C` `D`, program counter, stack pointer, and zero / negative / carry flags |
+| **Memory** | 4096 cells by default (`MEMORY n` to resize), direct and register-indirect addressing |
+| **Stack and calls** | A 256-word hardware stack with `PUSH` / `POP`, plus `CALL` / `RET` subroutines |
+| **Input and output** | `OUT` prints a character, `PRINT` prints an integer, `IN` reads integer tokens |
+| **Debugging** | `--trace` shows every executed instruction; `--dump` shows non-zero memory after a run |
+| **Safety** | Division by zero, stack overflow / underflow, bad addresses, unknown labels, and runaway programs fail with a line-numbered error |
 
-## Example: string from memory
+Small enough to read in one sitting. Real enough to write loops, recursion, string printing, and input-driven programs.
+
+## Examples
+
+| Program | It shows off | Output |
+| --- | --- | --- |
+| [`hello.tc`](examples/hello.tc) | Strings stored in memory, printed character by character | `Hello!` |
+| [`factorial.tc`](examples/factorial.tc) | Recursion with `CALL`, `RET`, and the hardware stack | `40320` |
+| [`fizzbuzz.tc`](examples/fizzbuzz.tc) | Loops, branches, subroutines, and formatted output | `1 2 Fizz 4 Buzz ... FizzBuzz 15` |
+| [`sum-input.tc`](examples/sum-input.tc) | Reading integers with `IN` until `0` | `27` for input `4 8 15 0` |
+
+### Hello, from memory
 
 ```asm
 LOAD B, message
@@ -61,7 +94,7 @@ done:
 message: DB 72, 101, 108, 108, 111, 33, 10, 0
 ```
 
-## Example: recursive factorial
+### Recursive factorial
 
 ```asm
 LOAD A, 8
@@ -84,10 +117,57 @@ base:
     RET
 ```
 
+Output: `40320`
+
+### FizzBuzz output
+
+```text
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz 15
+```
+
+The full program lives in [`examples/fizzbuzz.tc`](examples/fizzbuzz.tc).
+
+## How it works
+
+![Architecture: .tc program to Assembler to Program to CPU, connected to Memory, Stack, and I/O](docs/assets/architecture.png)
+
+1. **Assemble.** The two-pass assembler reads your `.tc` file, resolves every label (`print_loop:`, `done:`, `message:`), and lays out `DB` bytes in data memory.
+2. **Load.** Instructions and data land in a `Program`. Code and data stay separate, just like a real machine.
+3. **Execute.** The CPU fetches one instruction at a time, updates registers / flags / the stack / memory, and follows jumps and calls.
+4. **Inspect.** Add `--trace` to watch registers and flags change after every instruction:
+
+```text
+0004  OUT A                        A=72 B=0 C=0 D=0 SP=256 FLAGS[Z=false N=false C=false]
+0005  INC B                        A=72 B=0 C=0 D=0 SP=256 FLAGS[Z=false N=false C=false]
+```
+
+### Command-line flags
+
+| Flag | What it does |
+| --- | --- |
+| `--trace` | Print every executed instruction with register and flag state to stderr |
+| `--dump` | Print all non-zero memory cells after the run |
+| `--steps N` | Stop after `N` instructions (default `1000000`) |
+| `--help` | Show usage |
+
 ## Instruction set
 
 | Instruction | Meaning |
-|---|---|
+| --- | --- |
 | `LOAD reg, value` | Load an immediate, register, or memory value into a register |
 | `STORE [address], reg` | Store a register into memory |
 | `ADD` / `SUB` / `MUL` / `DIV` / `MOD` | Arithmetic on the first register |
@@ -114,24 +194,40 @@ message: DB 72, 105  ; store bytes starting at the next free data address
 ## Project structure
 
 ```text
-src/main/java/computer/
-  Main.java       command-line runner and built-in demo
-  Assembler.java  two-pass assembler
-  Cpu.java        registers, flags, memory, stack, I/O, and execution
-  Instruction.java / Operand.java / Register.java / Program.java
-src/test/java/computer/
-  TinyComputerTests.java
-examples/
-  hello.tc  factorial.tc  fizzbuzz.tc  sum-input.tc
-.github/workflows/ci.yml
+tiny-computer-java/
+|-- docs/
+|   |-- index.html                 project landing page
+|   `-- assets/
+|       |-- banner.png             hero image above
+|       |-- terminal.png           real terminal output
+|       `-- architecture.png       how execution works
+|-- examples/
+|   |-- hello.tc                   print a string from memory
+|   |-- factorial.tc               recursion and the stack
+|   |-- fizzbuzz.tc                loops and subroutines
+|   `-- sum-input.tc               reading input with IN
+|-- src/
+|   |-- main/java/computer/
+|   |   |-- Main.java              command-line runner and built-in demo
+|   |   |-- Assembler.java         two-pass assembler
+|   |   |-- Cpu.java               registers, flags, memory, stack, I/O
+|   |   `-- Instruction.java / Operand.java / Register.java / Program.java
+|   `-- test/java/computer/
+|       `-- TinyComputerTests.java 17 checks, no test framework needed
+|-- .github/workflows/ci.yml       tests on Java 17 and 21
+|-- Makefile
+|-- CONTRIBUTING.md
+`-- LICENSE
 ```
 
-Run the tests directly:
+## Contributing
 
-```bash
-make test
-```
+Issues and pull requests are welcome. Please run `make test` and `make demo` before opening a pull request — see [CONTRIBUTING.md](CONTRIBUTING.md) for the short version.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+Built by [Sparsh Shukla](https://github.com/the-sparsh-shukla) · Pure Java 17 · Zero dependencies

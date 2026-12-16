@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Computer in Java — a miniature computer in pure Java</title>
+<meta name="description" content="A complete miniature computer written in Java: a two-pass assembler, CPU, memory, stack and I/O. Write assembly, assemble it, and watch it run.">
+<link rel="icon" href="assets/banner.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1026;color:#e2e8f0;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 72px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;flex-wrap:wrap;gap:12px}
+nav .brand{font-weight:800;color:#fff;text-decoration:none;font-size:18px}
+nav .brand span{color:#5eead4}
+nav a.link{color:#cbd5e1;text-decoration:none;margin-left:18px;font-size:15px}
+nav a.link:hover{color:#5eead4}
+.hero{text-align:center;padding:34px 0 8px}
+.eyebrow{display:inline-block;border:2px solid #5eead4;color:#5eead4;border-radius:999px;padding:5px 16px;font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.06em}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.08;margin:20px 0 14px;color:#fff}
+h1 .accent{color:#5eead4}
+.lead{font-size:19px;color:#cbd5e1;max-width:680px;margin:0 auto 26px}
+.btn{display:inline-block;background:#14b8a6;color:#04201c;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:999px;margin:4px}
+.btn.alt{background:transparent;color:#5eead4;border:2px solid #5eead4}
+.btn:hover{filter:brightness(1.1)}
+.badges{margin:20px 0 6px;font-family:ui-monospace,monospace;font-size:13px;color:#94a3b8}
+.badges b{color:#e2e8f0}
+img.shot{width:100%;height:auto;border-radius:18px;border:1px solid #1e293b;display:block}
+.caption{text-align:center;color:#94a3b8;font-size:14px;margin:10px 0 34px}
+h2{color:#fff;font-size:30px;margin:48px 0 6px}
+.sub{color:#94a3b8;margin:0 0 18px}
+pre{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:20px 22px;overflow:auto}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:#e2e8f0}
+.copyrow{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-bottom:none;border-radius:14px 14px 0 0;padding:10px 16px;margin-top:18px}
+.copyrow span{font-family:ui-monospace,monospace;font-size:13px;color:#94a3b8}
+.copyrow button{background:#1e293b;color:#5eead4;border:1px solid #334155;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700}
+.copyrow button:hover{background:#273449}
+pre.flush{border-radius:0 0 14px 14px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.card{background:#111a30;border:1px solid #1e293b;border-top:4px solid #5eead4;border-radius:16px;padding:20px}
+.card h3{margin:0 0 8px;color:#fff;font-size:18px}
+.card p{margin:0;color:#aebdd0;font-size:15px}
+.card.amber{border-top-color:#fbbf24}.card.violet{border-top-color:#a78bfa}.card.blue{border-top-color:#60a5fa}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid #1e293b;vertical-align:top}
+th{color:#5eead4}
+td:first-child{font-family:ui-monospace,monospace;color:#fff;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
+.step{background:#111a30;border:1px solid #1e293b;border-radius:16px;padding:20px}
+.step .num{display:inline-block;background:#14b8a6;color:#04201c;font-weight:900;border-radius:999px;width:30px;height:30px;line-height:30px;text-align:center;margin-bottom:10px}
+.step h3{margin:0 0 6px;color:#fff}
+.step p{margin:0;color:#aebdd0;font-size:15px}
+footer{border-top:1px solid #1e293b;margin-top:64px;padding-top:24px;text-align:center;color:#94a3b8;font-size:14px}
+footer a{color:#5eead4}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<a class="brand" href="#">Tiny Computer <span>in Java</span></a>
+<div><a class="link" href="#quick-start">Quick start</a><a class="link" href="#examples">Examples</a><a class="link" href="#how">How it works</a><a class="link" href="https://github.com/the-sparsh-shukla/tiny-computer-java">GitHub</a></div>
+</nav>
+<section class="hero">
+<span class="eyebrow">PURE JAVA · ZERO DEPENDENCIES</span>
+<h1>Tiny Computer <span class="accent">in Java</span></h1>
+<p class="lead">A complete miniature computer: a two-pass assembler, a CPU with registers and flags, memory, a hardware stack, and input/output. Write assembly. Watch it run, instruction by instruction.</p>
+<p><a class="btn" href="#quick-start">Run it in 20 seconds</a><a class="btn alt" href="https://github.com/the-sparsh-shukla/tiny-computer-java">View on GitHub</a></p>
+<p class="badges"><b>Java 17+</b> · <b>17 checks passing</b> · CI on Java 17 and 21 · <b>MIT License</b></p>
+</section>
+<img class="shot" src="assets/banner.png" alt="Tiny Computer in Java hero banner with a TC-1 chip">
+<h2 id="quick-start">Quick start</h2>
+<p class="sub">Requires Java 17 or newer. Nothing else to install.</p>
+<div class="copyrow"><span>terminal</span><button type="button" id="copyBtn">Copy</button></div>
+<pre class="flush"><code id="quickCode">git clone https://github.com/the-sparsh-shukla/tiny-computer-java.git
+cd tiny-computer-java
+make demo
+make test</code></pre>
+<img class="shot" src="assets/terminal.png" alt="Terminal showing the built-in demo, factorial, FizzBuzz, input summing, and tests passing" style="margin-top:26px">
+<p class="caption">Real output from the built-in demo and the bundled examples.</p>
+<h2>What you get</h2>
+<div class="grid">
+<div class="card amber"><h3>Assembler</h3><p>Two-pass assembly with labels, comments, decimal, hex and character literals, and DB data bytes.</p></div>
+<div class="card"><h3>CPU</h3><p>Registers A, B, C and D, a program counter, stack pointer, and zero, negative and carry flags.</p></div>
+<div class="card blue"><h3>Memory</h3><p>4096 cells by default, direct and register-indirect addressing, and byte-string data with DB.</p></div>
+<div class="card violet"><h3>Stack and calls</h3><p>A 256-word hardware stack with PUSH and POP, plus CALL and RET subroutines for real recursion.</p></div>
+<div class="card"><h3>Input and output</h3><p>OUT prints a character, PRINT prints an integer, and IN reads integer tokens from standard input.</p></div>
+<div class="card amber"><h3>Debugging and safety</h3><p>Trace every instruction or dump memory after a run. Bad addresses, unknown labels, division by zero and runaway programs fail with a line-numbered error.</p></div>
+</div>
+<h2 id="examples">Examples</h2>
+<p class="sub">Four small programs that show the whole machine working.</p>
+<table>
+<tr><th>Program</th><th>Shows off</th><th>Output</th></tr>
+<tr><td>hello.tc</td><td>Strings stored in memory, printed character by character</td><td>Hello!</td></tr>
+<tr><td>factorial.tc</td><td>Recursion with CALL, RET and the hardware stack</td><td>40320</td></tr>
+<tr><td>fizzbuzz.tc</td><td>Loops, branches, subroutines and formatted output</td><td>1, 2, Fizz, 4, Buzz ... FizzBuzz 15</td></tr>
+<tr><td>sum-input.tc</td><td>Reading integers with IN until 0</td><td>27 for input 4 8 15 0</td></tr>
+</table>
+<h2 id="how">How it works</h2>
+<img class="shot" src="assets/architecture.png" alt="Diagram: program to assembler to program to CPU, connected to memory, stack and IO">
+<div class="steps">
+<div class="step"><span class="num">1</span><h3>Assemble</h3><p>The two-pass assembler resolves every label and lays out DB bytes in data memory.</p></div>
+<div class="step"><span class="num">2</span><h3>Load</h3><p>Instructions and data land in a Program, kept separate just like on a real machine.</p></div>
+<div class="step"><span class="num">3</span><h3>Execute</h3><p>The CPU fetches, executes, follows jumps and calls, and updates registers, flags, stack and memory.</p></div>
+<div class="step"><span class="num">4</span><h3>Inspect</h3><p>Add --trace to watch registers and flags change after every single instruction.</p></div>
+</div>
+<h2>Try it yourself</h2>
+<pre><code>java -cp out computer.Main examples/factorial.tc
+java -cp out computer.Main --trace examples/hello.tc
+echo "4 8 15 0" | java -cp out computer.Main examples/sum-input.tc</code></pre>
+<footer>
+<p>Built by <a href="https://github.com/the-sparsh-shukla">Sparsh Shukla</a> · Pure Java 17 · Zero dependencies · MIT License</p>
+<p>Full source, instruction set table and all examples live in the <a href="https://github.com/the-sparsh-shukla/tiny-computer-java">GitHub repository</a>.</p>
+</footer>
+</div>
+<script>
+var btn = document.getElementById("copyBtn");
+var code = document.getElementById("quickCode");
+btn.addEventListener("click", function () {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code.textContent).then(function () {
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+    });
+  }
+});
+</script>
+</body>
+</html>
