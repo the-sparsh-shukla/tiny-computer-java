@@ -95,7 +95,13 @@ public final class Assembler {
         Map<String, Integer> labels = new LinkedHashMap<>();
         labels.putAll(instructionLabels);
         labels.putAll(dataLabels);
-        return new Program(List.copyOf(instructions), Map.copyOf(memoryImage), Map.copyOf(labels), memorySize);
+        return new Program(
+                List.copyOf(instructions),
+                Map.copyOf(memoryImage),
+                Map.copyOf(labels),
+                memorySize,
+                Map.copyOf(instructionLabels),
+                Map.copyOf(dataLabels));
     }
 
     private static Instruction assemble(

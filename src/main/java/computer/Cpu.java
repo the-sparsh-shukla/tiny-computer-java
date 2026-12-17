@@ -240,6 +240,10 @@ public final class Cpu {
         return memory.clone();
     }
 
+    public int[] stackSnapshot() {
+        return stack.clone();
+    }
+
     public String output() {
         return output.toString();
     }

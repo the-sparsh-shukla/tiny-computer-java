@@ -8,5 +8,16 @@ public record Program(
         List<Instruction> instructions,
         Map<Integer, Integer> memoryImage,
         Map<String, Integer> labels,
-        int memorySize) {
+        int memorySize,
+        Map<String, Integer> instructionLabels,
+        Map<String, Integer> dataLabels) {
+
+    /** Creates a program whose label maps are combined in {@code labels}. */
+    public Program(
+            List<Instruction> instructions,
+            Map<Integer, Integer> memoryImage,
+            Map<String, Integer> labels,
+            int memorySize) {
+        this(instructions, memoryImage, labels, memorySize, Map.of(), Map.of());
+    }
 }

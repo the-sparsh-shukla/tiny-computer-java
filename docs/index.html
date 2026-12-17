@@ -65,7 +65,7 @@ footer a{color:#5eead4}
 <h1>Tiny Computer <span class="accent">in Java</span></h1>
 <p class="lead">A complete miniature computer: a two-pass assembler, a CPU with registers and flags, memory, a hardware stack, and input/output. Write assembly. Watch it run, instruction by instruction.</p>
 <p><a class="btn" href="#quick-start">Run it in 20 seconds</a><a class="btn alt" href="https://github.com/the-sparsh-shukla/tiny-computer-java">View on GitHub</a></p>
-<p class="badges"><b>Java 17+</b> · <b>17 checks passing</b> · CI on Java 17 and 21 · <b>MIT License</b></p>
+<p class="badges"><b>Java 17+</b> · <b>33 checks passing</b> · CI on Java 17 and 21 · <b>MIT License</b></p>
 </section>
 <img class="shot" src="assets/banner.png" alt="Tiny Computer in Java hero banner with a TC-1 chip">
 <h2 id="quick-start">Quick start</h2>
@@ -84,16 +84,17 @@ make test</code></pre>
 <div class="card blue"><h3>Memory</h3><p>4096 cells by default, direct and register-indirect addressing, and byte-string data with DB.</p></div>
 <div class="card violet"><h3>Stack and calls</h3><p>A 256-word hardware stack with PUSH and POP, plus CALL and RET subroutines for real recursion.</p></div>
 <div class="card"><h3>Input and output</h3><p>OUT prints a character, PRINT prints an integer, and IN reads integer tokens from standard input.</p></div>
-<div class="card amber"><h3>Debugging and safety</h3><p>Trace every instruction or dump memory after a run. Bad addresses, unknown labels, division by zero and runaway programs fail with a line-numbered error.</p></div>
+<div class="card amber"><h3>Debugging and safety</h3><p>Step through programs in an interactive debugger with breakpoints and live register, memory and stack inspection — or trace every instruction after a run. Bad addresses, unknown labels, division by zero and runaway programs fail with a line-numbered error.</p></div>
 </div>
 <h2 id="examples">Examples</h2>
-<p class="sub">Four small programs that show the whole machine working.</p>
+<p class="sub">Five small programs that show the whole machine working.</p>
 <table>
 <tr><th>Program</th><th>Shows off</th><th>Output</th></tr>
 <tr><td>hello.tc</td><td>Strings stored in memory, printed character by character</td><td>Hello!</td></tr>
 <tr><td>factorial.tc</td><td>Recursion with CALL, RET and the hardware stack</td><td>40320</td></tr>
 <tr><td>fizzbuzz.tc</td><td>Loops, branches, subroutines and formatted output</td><td>1, 2, Fizz, 4, Buzz ... FizzBuzz 15</td></tr>
 <tr><td>sum-input.tc</td><td>Reading integers with IN until 0</td><td>27 for input 4 8 15 0</td></tr>
+<tr><td>debug-countdown.tc</td><td>Counting down into memory[200] — built for the debugger</td><td>5 4 3 2 1</td></tr>
 </table>
 <h2 id="how">How it works</h2>
 <img class="shot" src="assets/architecture.png" alt="Diagram: program to assembler to program to CPU, connected to memory, stack and IO">
@@ -101,12 +102,13 @@ make test</code></pre>
 <div class="step"><span class="num">1</span><h3>Assemble</h3><p>The two-pass assembler resolves every label and lays out DB bytes in data memory.</p></div>
 <div class="step"><span class="num">2</span><h3>Load</h3><p>Instructions and data land in a Program, kept separate just like on a real machine.</p></div>
 <div class="step"><span class="num">3</span><h3>Execute</h3><p>The CPU fetches, executes, follows jumps and calls, and updates registers, flags, stack and memory.</p></div>
-<div class="step"><span class="num">4</span><h3>Inspect</h3><p>Add --trace to watch registers and flags change after every single instruction.</p></div>
+<div class="step"><span class="num">4</span><h3>Inspect</h3><p>Open --debug to pause at breakpoints, step instruction by instruction, and inspect registers, memory and the stack live.</p></div>
 </div>
 <h2>Try it yourself</h2>
 <pre><code>java -cp out computer.Main examples/factorial.tc
 java -cp out computer.Main --trace examples/hello.tc
-echo "4 8 15 0" | java -cp out computer.Main examples/sum-input.tc</code></pre>
+echo "4 8 15 0" | java -cp out computer.Main examples/sum-input.tc
+make debug-demo</code></pre>
 <footer>
 <p>Built by <a href="https://github.com/the-sparsh-shukla">Sparsh Shukla</a> · Pure Java 17 · Zero dependencies · MIT License</p>
 <p>Full source, instruction set table and all examples live in the <a href="https://github.com/the-sparsh-shukla/tiny-computer-java">GitHub repository</a>.</p>

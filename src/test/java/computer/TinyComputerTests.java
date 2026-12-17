@@ -1,7 +1,11 @@
 package computer;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Queue;
 
 /** Dependency-free tests, runnable with a plain JDK. */
@@ -24,6 +28,9 @@ public final class TinyComputerTests {
         run("unknown label", TinyComputerTests::testUnknownLabel);
         run("step limit", TinyComputerTests::testStepLimit);
         run("embedded demo", TinyComputerTests::testEmbeddedDemo);
+        run("debugger breakpoint, step and memory", TinyComputerTests::testDebuggerBreakpointStepMemory);
+        run("debugger line breakpoint and invalid target", TinyComputerTests::testDebuggerLineBreakpoint);
+        run("debugger stack, set and error recovery", TinyComputerTests::testDebuggerStackSetAndError);
         System.out.println("All " + checks + " checks passed.");
     }
 
@@ -192,6 +199,119 @@ public final class TinyComputerTests {
         Cpu cpu = new Cpu();
         cpu.runSource(Main.embeddedDemo());
         assertEquals("Hello from Tiny Computer!\n55\n", cpu.output(), "embedded demo");
+    }
+
+
+    private static void testDebuggerBreakpointStepMemory() {
+        DebuggerRun result = runDebugger("""
+                LOAD A, 200
+                LOAD B, 7
+                STORE [A], B
+                LOAD A, 1
+                LOAD B, 0
+                loop:
+                    INC B
+                    ADD A, B
+                    CMP B, 3
+                    JLT loop
+                PRINT A
+                HLT
+                """, List.of(
+                "break loop",
+                "continue",
+                "regs",
+                "step",
+                "mem 200 1",
+                "continue",
+                "continue",
+                "continue",
+                "quit"));
+        String transcript = result.transcript();
+        assertTrue(transcript.contains("Breakpoint set at pc 5"), "debugger breakpoint by label");
+        assertTrue(transcript.contains("A=1 B=0"), "debugger stops before loop body with initial registers");
+        assertTrue(transcript.contains("A=1 B=1"), "debugger step executes exactly one instruction");
+        assertTrue(transcript.contains("[0200] = 7"), "debugger memory inspection");
+        assertEquals("7\n", result.debugger().cpu().output(), "debugger run completes program output");
+        assertTrue(result.debugger().isHalted(), "debugger reaches HLT");
+    }
+
+    private static void testDebuggerLineBreakpoint() {
+        DebuggerRun result = runDebugger("""
+                LOAD A, 3
+                loop:
+                    DEC A
+                    CMP A, 0
+                    JNZ loop
+                PRINT A
+                HLT
+                """, List.of(
+                "break line 6",
+                "breakpoints",
+                "delete line 6",
+                "break missing_label",
+                "continue",
+                "quit"));
+        String transcript = result.transcript();
+        assertTrue(transcript.contains("Breakpoint set at pc 4 (line 6): PRINT A"), "debugger breakpoint by source line");
+        assertTrue(transcript.contains("Breakpoint removed at pc 4"), "debugger deletes breakpoint");
+        assertTrue(transcript.contains("Could not set breakpoint: unknown instruction label 'missing_label'"), "debugger reports bad breakpoint");
+        assertEquals("0\n", result.debugger().cpu().output(), "debugger continues after breakpoint management");
+    }
+
+    private static void testDebuggerStackSetAndError() {
+        DebuggerRun result = runDebugger("""
+                LOAD A, 41
+                PUSH A
+                LOAD A, 0
+                POP B
+                INC B
+                PRINT B
+                HLT
+                """, List.of(
+                "step",
+                "step",
+                "stack",
+                "set A 41",
+                "continue",
+                "quit"));
+        String transcript = result.transcript();
+        assertTrue(transcript.contains("stack[255] = 41 <- top"), "debugger stack inspection");
+        assertTrue(transcript.contains("Set A = 41."), "debugger set register");
+        assertEquals("42\n", result.debugger().cpu().output(), "debugger stack program output");
+
+        DebuggerRun errorRun = runDebugger("""
+                LOAD A, 1
+                DIV A, 0
+                HLT
+                """, List.of(
+                "continue",
+                "regs",
+                "reset",
+                "quit"));
+        assertTrue(errorRun.transcript().contains("Stopped with error: division by zero"), "debugger survives runtime error");
+        assertTrue(errorRun.transcript().contains("Program reset."), "debugger resets after error");
+        assertTrue(errorRun.debugger().lastError().isEmpty(), "debugger clears error on reset");
+    }
+
+    private record DebuggerRun(Debugger debugger, String transcript) {
+    }
+
+    private static DebuggerRun runDebugger(String source, List<String> commands) {
+        return runDebugger(source, commands, new ArrayDeque<>());
+    }
+
+    private static DebuggerRun runDebugger(String source, List<String> commands, Queue<String> inputTokens) {
+        Iterator<String> commandIterator = commands.iterator();
+        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(captured, true, StandardCharsets.UTF_8);
+        Debugger debugger = new Debugger(
+                Assembler.parse(source),
+                inputTokens::poll,
+                () -> commandIterator.hasNext() ? commandIterator.next() : null,
+                out);
+        debugger.run();
+        out.flush();
+        return new DebuggerRun(debugger, captured.toString(StandardCharsets.UTF_8));
     }
 
     private static Cpu run(String source) {

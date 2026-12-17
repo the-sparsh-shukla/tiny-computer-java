@@ -1,0 +1,12 @@
+; Countdown stored to memory[200] each iteration — made for the debugger.
+; Try:  printf '%s\n' 'break loop' continue regs step 'mem 200 1' continue quit | java -cp out computer.Main --debug examples/debug-countdown.tc
+LOAD A, 5
+LOAD D, 200
+
+loop:
+    STORE [D], A
+    PRINT A
+    DEC A
+    CMP A, 0
+    JNZ loop
+HLT

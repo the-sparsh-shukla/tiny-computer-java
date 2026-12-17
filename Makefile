@@ -5,7 +5,7 @@ BUILD_DIR := out
 MAIN_SOURCES := $(shell find src/main/java -name '*.java')
 TEST_SOURCES := $(shell find src/test/java -name '*.java')
 
-.PHONY: all compile test demo clean
+.PHONY: all compile test demo debug-demo clean
 
 all: compile
 
@@ -20,6 +20,9 @@ test: compile
 
 demo: compile
 	$(JAVA) -cp $(BUILD_DIR) computer.Main
+
+debug-demo: compile
+	printf '%s\n' 'break loop' 'continue' 'regs' 'step' 'mem 200 1' 'delete loop' 'continue' 'quit' | $(JAVA) -cp $(BUILD_DIR) computer.Main --debug examples/debug-countdown.tc
 
 clean:
 	rm -rf $(BUILD_DIR)

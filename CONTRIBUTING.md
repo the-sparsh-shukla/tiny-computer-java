@@ -14,7 +14,7 @@ make test
 make demo
 ```
 
-`make test` must print `All 17 checks passed.` (or a higher count if you added tests). CI runs the same commands on Java 17 and Java 21.
+`make test` must print `All 33 checks passed.` (or a higher count if you added tests). CI runs the same commands on Java 17 and Java 21.
 
 ## Making a change
 
